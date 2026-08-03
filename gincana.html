@@ -1,0 +1,735 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Torta na Cara - Sistema Respiratório | Gincana CEAF</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+
+        .pie-splat {
+            animation: splat 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes splat {
+            0% { transform: scale(0) rotate(-45deg); opacity: 0; }
+            50% { transform: scale(1.2) rotate(10deg); opacity: 0.9; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .pulse-bell {
+            animation: pulse-bell-anim 1s infinite alternate;
+        }
+
+        @keyframes pulse-bell-anim {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            100% { transform: scale(1.05); box-shadow: 0 0 20px 10px rgba(239, 68, 68, 0); }
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Header / Navbar -->
+    <header class="bg-slate-900/90 border-b border-slate-800 p-4 sticky top-0 z-50 backdrop-blur">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-500 text-slate-900 p-3 rounded-2xl text-2xl font-black">
+                    🥧
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold text-amber-400 leading-tight">Torta na Cara</h1>
+                    <p class="text-xs text-slate-400 font-semibold">Sistema Respiratório • CEAF 50 Anos</p>
+                </div>
+            </div>
+
+            <!-- Navegação de Fases -->
+            <div id="phase-tabs" class="flex gap-2 bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
+                <button onclick="setStage('sf1')" id="btn-sf1" class="px-4 py-2 rounded-lg text-xs font-bold transition-all bg-amber-500 text-slate-950 shadow">
+                    Semifinal 1
+                </button>
+                <button onclick="setStage('sf2')" id="btn-sf2" class="px-4 py-2 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">
+                    Semifinal 2
+                </button>
+                <button onclick="setStage('final')" id="btn-final" class="px-4 py-2 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">
+                    Grande Final 🏆
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="toggleRulesModal()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-lg border border-slate-700 transition flex items-center gap-2">
+                    <i class="fa-solid fa-book"></i> Regras
+                </button>
+                <button onclick="toggleTeamNamesModal()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-lg border border-slate-700 transition flex items-center gap-2">
+                    <i class="fa-solid fa-users-gear"></i> Equipas
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Coluna Esquerda: Placar e Confronto Ativo (8 Colunas no Desktop) -->
+        <div class="lg:col-span-8 flex flex-col gap-6">
+
+            <!-- Placar das Equipas -->
+            <div class="grid grid-cols-2 gap-4">
+                <!-- Equipa A / 1 -->
+                <div id="card-team-1" class="glass-card rounded-2xl p-5 border-l-8 border-l-cyan-500 relative overflow-hidden transition-all">
+                    <div class="flex justify-between items-start mb-2">
+                        <span id="label-team1" class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">Equipa A</span>
+                        <span class="text-xs bg-slate-800 px-2.5 py-1 rounded-full text-slate-400 font-medium">Bancada Esquerda</span>
+                    </div>
+                    <h2 id="name-team1" class="text-xl md:text-2xl font-black text-white truncate mb-3">Equipa A</h2>
+                    <div class="flex justify-between items-end">
+                        <div>
+                            <span class="text-xs text-slate-400 block mb-1">Jogador Atual:</span>
+                            <span id="player-team1" class="text-sm font-bold text-slate-200 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700 inline-block">
+                                Participant 1
+                            </span>
+                        </div>
+                        <div class="text-right">
+                            <span id="score-team1" class="text-4xl md:text-5xl font-black text-cyan-400">0</span>
+                            <span class="text-xs text-slate-400 font-bold block">pts</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Equipa B / 2 -->
+                <div id="card-team-2" class="glass-card rounded-2xl p-5 border-r-8 border-r-rose-500 relative overflow-hidden transition-all text-right">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-xs bg-slate-800 px-2.5 py-1 rounded-full text-slate-400 font-medium">Bancada Direita</span>
+                        <span id="label-team2" class="text-xs font-extrabold uppercase tracking-wider text-rose-400">Equipa B</span>
+                    </div>
+                    <h2 id="name-team2" class="text-xl md:text-2xl font-black text-white truncate mb-3">Equipa B</h2>
+                    <div class="flex justify-between items-end flex-row-reverse">
+                        <div>
+                            <span class="text-xs text-slate-400 block mb-1">Jogador Atual:</span>
+                            <span id="player-team2" class="text-sm font-bold text-slate-200 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700 inline-block">
+                                Participant 1
+                            </span>
+                        </div>
+                        <div class="text-left">
+                            <span id="score-team2" class="text-4xl md:text-5xl font-black text-rose-400">0</span>
+                            <span class="text-xs text-slate-400 font-bold block">pts</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Área Central do Palco de Jogo -->
+            <div class="glass-card rounded-3xl p-6 md:p-8 flex flex-col items-center justify-between min-h-[420px] relative overflow-hidden border border-slate-700/80">
+                
+                <!-- Overlay de Torta Animada -->
+                <div id="pie-overlay" class="hidden absolute inset-0 z-40 bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+                    <div class="pie-splat text-8xl md:text-9xl mb-4">🥧💥</div>
+                    <h3 id="pie-target-text" class="text-2xl md:text-4xl font-black text-amber-400 mb-2">TORTA NA CARA!</h3>
+                    <p id="pie-reason-text" class="text-slate-300 text-sm md:text-base max-w-md mb-6">Equipa errou a resposta!</p>
+                    <button onclick="closePieOverlay()" class="px-6 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl shadow-lg transition">
+                        Continuar para Próxima Pergunta <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+
+                <!-- Status Superior -->
+                <div class="w-full flex justify-between items-center border-b border-slate-700/60 pb-4">
+                    <span id="question-indicator" class="bg-amber-500/20 text-amber-300 border border-amber-500/30 px-3 py-1 rounded-full text-xs font-bold">
+                        Pergunta 1 de 5
+                    </span>
+                    <div id="timer-display" class="text-xl font-black text-slate-400 flex items-center gap-2">
+                        <i class="fa-solid fa-stopwatch"></i> <span id="timer-seconds">10</span>s
+                    </div>
+                </div>
+
+                <!-- Pergunta Atual -->
+                <div class="my-auto py-6 text-center w-full max-w-2xl">
+                    <p id="question-text" class="text-lg md:text-2xl font-bold text-slate-100 leading-relaxed">
+                        Carregando pergunta...
+                    </p>
+
+                    <!-- Resposta Revelada (Apenas para Mediador) -->
+                    <div id="answer-box" class="hidden mt-6 p-4 bg-emerald-950/60 border border-emerald-500/40 rounded-2xl text-emerald-300 font-semibold text-sm md:text-base text-left">
+                        <span class="text-xs uppercase font-extrabold text-emerald-400 block mb-1"><i class="fa-solid fa-key"></i> Resposta Oficial:</span>
+                        <span id="answer-text">...</span>
+                    </div>
+                </div>
+
+                <!-- Botões de Ação do Mediador / Sino -->
+                <div class="w-full grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-slate-700/60">
+                    
+                    <!-- SINO EQUIPA 1 -->
+                    <button id="btn-bell-team1" onclick="ringBell(1)" class="w-full py-4 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 disabled:hover:bg-cyan-600 text-white font-extrabold rounded-2xl shadow-lg flex flex-col items-center justify-center gap-1 transition">
+                        <i class="fa-solid fa-bell text-xl"></i>
+                        <span class="text-xs uppercase tracking-wider">SINO <span id="btn-label-t1">EQUIPA A</span></span>
+                    </button>
+
+                    <!-- CONTROLO MEDIADOR -->
+                    <div class="flex flex-col gap-2 justify-center">
+                        <button id="btn-reveal-answer" onclick="toggleAnswer()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl border border-slate-700 transition">
+                            <i class="fa-solid fa-eye"></i> Revelar Resposta
+                        </button>
+                        <button id="btn-next-question" onclick="nextQuestion()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black rounded-xl shadow transition">
+                            Próxima Pergunta <i class="fa-solid fa-chevron-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <!-- SINO EQUIPA 2 -->
+                    <button id="btn-bell-team2" onclick="ringBell(2)" class="w-full py-4 bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:hover:bg-rose-600 text-white font-extrabold rounded-2xl shadow-lg flex flex-col items-center justify-center gap-1 transition">
+                        <i class="fa-solid fa-bell text-xl"></i>
+                        <span class="text-xs uppercase tracking-wider">SINO <span id="btn-label-t2">EQUIPA B</span></span>
+                    </button>
+                </div>
+
+                <!-- Modal de Avaliação do Mediador quando o Sino toca -->
+                <div id="mediator-eval-box" class="hidden absolute inset-x-4 bottom-4 z-30 bg-slate-900 border-2 border-amber-500 p-5 rounded-2xl shadow-2xl flex flex-col items-center gap-3 text-center">
+                    <p class="text-xs font-bold text-amber-400 uppercase tracking-widest">
+                        🚨 <span id="bell-winner-name">EQUIPA</span> Bateu no Sino Primeiro!
+                    </p>
+                    <p class="text-sm font-semibold text-slate-300">A responder dentro dos 10 segundos...</p>
+                    <div class="flex gap-4 w-full max-w-md">
+                        <button onclick="evaluateAnswer(true)" class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl text-sm shadow transition">
+                            <i class="fa-solid fa-check mr-1"></i> Resposta Correta (+1 pt)
+                        </button>
+                        <button onclick="evaluateAnswer(false)" class="flex-1 py-3 bg-rose-600 hover:bg-rose-500 text-white font-black rounded-xl text-sm shadow transition">
+                            <i class="fa-solid fa-xmark mr-1"></i> Resposta Errada (Torta!)
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Coluna Direita: Controle de Perguntas e Resumo (4 Colunas) -->
+        <div class="lg:col-span-4 flex flex-col gap-6">
+
+            <!-- Card de Controle de Rodada -->
+            <div class="glass-card rounded-3xl p-5 border border-slate-700/80">
+                <h3 class="text-sm font-bold text-slate-300 uppercase tracking-wider mb-4 flex items-center justify-between">
+                    <span><i class="fa-solid fa-list-ol text-amber-400 mr-2"></i> Perguntas da Fase</span>
+                    <span id="stage-badge" class="text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full font-bold">Semifinal 1</span>
+                </h3>
+
+                <div id="questions-list" class="space-y-2">
+                    <!-- Gerado dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Resumo do Chaveamento / Torneio -->
+            <div class="glass-card rounded-3xl p-5 border border-slate-700/80">
+                <h3 class="text-sm font-bold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-sitemap text-cyan-400"></i> Quadro do Torneio
+                </h3>
+
+                <div class="space-y-3 text-xs">
+                    <!-- Semifinal 1 -->
+                    <div class="p-3 bg-slate-800/60 rounded-xl border border-slate-700 flex justify-between items-center">
+                        <div>
+                            <span class="font-bold text-slate-400 block text-[10px]">SEMIFINAL 1</span>
+                            <span id="bracket-sf1-teams" class="font-extrabold text-slate-200">Equipa A vs Equipa B</span>
+                        </div>
+                        <span id="bracket-sf1-status" class="bg-amber-500/20 text-amber-400 px-2 py-1 rounded font-bold">Em Aberto</span>
+                    </div>
+
+                    <!-- Semifinal 2 -->
+                    <div class="p-3 bg-slate-800/60 rounded-xl border border-slate-700 flex justify-between items-center">
+                        <div>
+                            <span class="font-bold text-slate-400 block text-[10px]">SEMIFINAL 2</span>
+                            <span id="bracket-sf2-teams" class="font-extrabold text-slate-200">Equipa C vs Equipa D</span>
+                        </div>
+                        <span id="bracket-sf2-status" class="bg-slate-700 text-slate-400 px-2 py-1 rounded font-bold">Pendente</span>
+                    </div>
+
+                    <!-- Final -->
+                    <div class="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl flex justify-between items-center">
+                        <div>
+                            <span class="font-bold text-amber-400 block text-[10px]">GRANDE FINAL</span>
+                            <span id="bracket-final-teams" class="font-extrabold text-amber-200">Vencedor SF1 vs Vencedor SF2</span>
+                        </div>
+                        <span id="bracket-final-status" class="bg-slate-700 text-slate-400 px-2 py-1 rounded font-bold">Pendente</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Modal de Regras -->
+    <div id="rules-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card max-w-2xl w-full rounded-3xl p-6 md:p-8 border border-slate-700 max-h-[85vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4">
+                <h3 class="text-xl font-extrabold text-amber-400 flex items-center gap-2">
+                    <i class="fa-solid fa-file-contract"></i> Regras Oficiais - Torta na Cara
+                </h3>
+                <button onclick="toggleRulesModal()" class="text-slate-400 hover:text-white p-2 text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
+                <div class="p-4 bg-slate-800/60 rounded-xl border border-slate-700">
+                    <h4 class="font-bold text-amber-300 mb-1">⏱️ Tempo & Formato</h4>
+                    <p>15 perguntas ao todo: 5 na Semifinal 1, 5 na Semifinal 2 e 5 na Grande Final. Duração total aproximada de 25 a 30 minutos.</p>
+                </div>
+
+                <div class="p-4 bg-slate-800/60 rounded-xl border border-slate-700">
+                    <h4 class="font-bold text-cyan-300 mb-1">🔔 Dinâmica da Resposta</h4>
+                    <p>Os 2 estudantes postam-se no brinquedo. A pergunta é lida totalmente. Após a autorização do mediador ("Valendo!"), quem tocar no sino primeiro tem <strong>10 segundos</strong> para responder.</p>
+                </div>
+
+                <div class="p-4 bg-slate-800/60 rounded-xl border border-slate-700">
+                    <h4 class="font-bold text-emerald-300 mb-1">🎯 Pontuação & Torta</h4>
+                    <ul class="list-disc list-inside space-y-1">
+                        <li><strong class="text-emerald-400">Resposta Correta:</strong> A equipa marca 1 ponto e o adversário recebe a torta na cara.</li>
+                        <li><strong class="text-rose-400">Resposta Errada:</strong> A equipa adversária marca 1 ponto e quem respondeu recebe a torta na cara.</li>
+                    </ul>
+                </div>
+
+                <div class="p-4 bg-slate-800/60 rounded-xl border border-slate-700">
+                    <h4 class="font-bold text-rose-300 mb-1">⚠️ Segurança & Regras Gerais</h4>
+                    <p>Óculos devem ser retirados obrigatoriamente antes da prova. Participantes com alergia ou restrição não devem participar. Não há perguntas extras/empate.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Configuração de Equipas -->
+    <div id="teams-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card max-w-xl w-full rounded-3xl p-6 border border-slate-700">
+            <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4">
+                <h3 class="text-xl font-extrabold text-amber-400 flex items-center gap-2">
+                    <i class="fa-solid fa-users"></i> Nome das Equipas
+                </h3>
+                <button onclick="toggleTeamNamesModal()" class="text-slate-400 hover:text-white p-2 text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Equipa A (Semifinal 1)</label>
+                    <input id="input-team-a" type="text" value="Equipa A" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white font-bold focus:border-amber-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Equipa B (Semifinal 1)</label>
+                    <input id="input-team-b" type="text" value="Equipa B" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white font-bold focus:border-amber-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Equipa C (Semifinal 2)</label>
+                    <input id="input-team-c" type="text" value="Equipa C" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white font-bold focus:border-amber-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Equipa D (Semifinal 2)</label>
+                    <input id="input-team-d" type="text" value="Equipa D" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white font-bold focus:border-amber-500 outline-none">
+                </div>
+
+                <button onclick="saveTeamNames()" class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl shadow transition mt-4">
+                    Salvar Alterações
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts da Lógica do Jogo -->
+    <script>
+        // Banco Oficial de 15 Perguntas sobre Sistema Respiratório
+        const questionsDatabase = {
+            sf1: [
+                {
+                    id: 1,
+                    question: "Qual é a estrutura cartilaginosa que impede a passagem de alimentos para as vias aéreas durante a deglutição?",
+                    answer: "Epiglote."
+                },
+                {
+                    id: 2,
+                    question: "Onde ocorrem, especificamente no pulmão, as trocas gasosas entre o ar e o sangue (hematose)?",
+                    answer: "Alvéolos pulmonares."
+                },
+                {
+                    id: 3,
+                    question: "Qual é o principal músculo responsável pelo processo de respiração, que separa a cavidade torácica da abdominal?",
+                    answer: "Diafragma."
+                },
+                {
+                    id: 4,
+                    question: "Qual gás, transportado ligado à hemoglobina nos glóbulos vermelhos, é essencial para a respiração celular?",
+                    answer: "Gás Oxigénio (O₂)."
+                },
+                {
+                    id: 5,
+                    question: "O que acontece com o diafragma e com o volume do tórax durante o processo de inspiração?",
+                    answer: "O diafragma contrai (desce) e o volume do tórax aumenta."
+                }
+            ],
+            sf2: [
+                {
+                    id: 6,
+                    question: "Qual é a função dos cílios e do muco presentes nas cavidades nasais e na traqueia?",
+                    answer: "Filtrar, aquecer, humedecer o ar e reter impurezas/microrganismos."
+                },
+                {
+                    id: 7,
+                    question: "Como se chama o tubo rígido formado por anéis cartilaginosos que conduz o ar da laringe até aos brônquios?",
+                    answer: "Traqueia."
+                },
+                {
+                    id: 8,
+                    question: "Qual é o nome do processo de troca de gases entre os alvéolos pulmonares e os capilares sanguíneos?",
+                    answer: "Hematose."
+                },
+                {
+                    id: 9,
+                    question: "Em qual órgão do sistema respiratório estão localizadas as cordas (ou pregas) vocais?",
+                    answer: "Laringe."
+                },
+                {
+                    id: 10,
+                    question: "Qual doença respiratória crónica é caracterizada pela inflamação e estreitamento dos brônquios, provocando 'chiado' no peito?",
+                    answer: "Asma (ou bronquite)."
+                }
+            ],
+            final: [
+                {
+                    id: 11,
+                    question: "A maior parte do gás carbónico (CO₂) é transportada no sangue sob qual forma química dissolvida no plasma?",
+                    answer: "Íons Bicarbonato."
+                },
+                {
+                    id: 12,
+                    question: "Qual estrutura no cérebro (tronco encefálico) é o principal centro nervoso responsável pelo ritmo automático da respiração?",
+                    answer: "Bulbo (ou centro respiratório no bulbo)."
+                },
+                {
+                    id: 13,
+                    question: "Qual é o nome da membrana dupla que reveste os pulmões e a parede interna da cavidade torácica?",
+                    answer: "Pleura."
+                },
+                {
+                    id: 14,
+                    question: "Como o aumento da concentração de CO₂ e a queda do pH no sangue afetam a frequência respiratória?",
+                    answer: "Aumentam a frequência respiratória (faz respirar mais rápido)."
+                },
+                {
+                    id: 15,
+                    question: "Qual condição grave, associada ao tabagismo, destrói progressivamente as paredes dos alvéolos pulmonares?",
+                    answer: "Enfisema pulmonar (ou DPOC)."
+                }
+            ]
+        };
+
+        // Estado do Jogo
+        let currentStage = 'sf1'; // sf1, sf2, final
+        let currentQuestionIndex = 0;
+        let scores = {
+            sf1: { team1: 0, team2: 0 },
+            sf2: { team1: 0, team2: 0 },
+            final: { team1: 0, team2: 0 }
+        };
+
+        let teamNames = {
+            A: "Equipa A",
+            B: "Equipa B",
+            C: "Equipa C",
+            D: "Equipa D"
+        };
+
+        let winners = {
+            sf1: null,
+            sf2: null,
+            final: null
+        };
+
+        let activeBellTeam = null; // 1 ou 2
+        let timerInterval = null;
+        let timerSeconds = 10;
+
+        // Inicialização
+        window.onload = () => {
+            updateUI();
+        };
+
+        function setStage(stage) {
+            currentStage = stage;
+            currentQuestionIndex = 0;
+            resetTurn();
+
+            // Atualiza estilo dos botões das abas
+            document.querySelectorAll('#phase-tabs button').forEach(btn => {
+                btn.className = "px-4 py-2 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white";
+            });
+            document.getElementById(`btn-${stage}`).className = "px-4 py-2 rounded-lg text-xs font-bold transition-all bg-amber-500 text-slate-950 shadow";
+
+            updateUI();
+        }
+
+        function updateUI() {
+            const currentQuestions = questionsDatabase[currentStage];
+            const q = currentQuestions[currentQuestionIndex];
+
+            // Nomes das equipas com base na fase
+            let t1Name = "";
+            let t2Name = "";
+
+            if (currentStage === 'sf1') {
+                t1Name = teamNames.A;
+                t2Name = teamNames.B;
+                document.getElementById('label-team1').innerText = "Semifinal 1";
+                document.getElementById('label-team2').innerText = "Semifinal 1";
+                document.getElementById('stage-badge').innerText = "Semifinal 1";
+            } else if (currentStage === 'sf2') {
+                t1Name = teamNames.C;
+                t2Name = teamNames.D;
+                document.getElementById('label-team1').innerText = "Semifinal 2";
+                document.getElementById('label-team2').innerText = "Semifinal 2";
+                document.getElementById('stage-badge').innerText = "Semifinal 2";
+            } else {
+                t1Name = winners.sf1 ? winners.sf1 : "Vencedor SF1";
+                t2Name = winners.sf2 ? winners.sf2 : "Vencedor SF2";
+                document.getElementById('label-team1').innerText = "Grande Final";
+                document.getElementById('label-team2').innerText = "Grande Final";
+                document.getElementById('stage-badge').innerText = "Grande Final 🏆";
+            }
+
+            document.getElementById('name-team1').innerText = t1Name;
+            document.getElementById('name-team2').innerText = t2Name;
+            document.getElementById('btn-label-t1').innerText = t1Name;
+            document.getElementById('btn-label-t2').innerText = t2Name;
+
+            // Pontuações
+            document.getElementById('score-team1').innerText = scores[currentStage].team1;
+            document.getElementById('score-team2').innerText = scores[currentStage].team2;
+
+            // Indicador de Participante (1 por pergunta)
+            document.getElementById('player-team1').innerText = `Estudante ${currentQuestionIndex + 1}`;
+            document.getElementById('player-team2').innerText = `Estudante ${currentQuestionIndex + 1}`;
+
+            // Pergunta & Resposta
+            document.getElementById('question-indicator').innerText = `Pergunta ${currentQuestionIndex + 1} de 5`;
+            document.getElementById('question-text').innerText = q.question;
+            document.getElementById('answer-text').innerText = q.answer;
+            document.getElementById('answer-box').classList.add('hidden');
+
+            // Renderizar Lista de Perguntas
+            renderQuestionsList();
+
+            // Atualizar Quadro de Chaveamento
+            updateBracket();
+        }
+
+        function renderQuestionsList() {
+            const listEl = document.getElementById('questions-list');
+            listEl.innerHTML = '';
+
+            questionsDatabase[currentStage].forEach((q, idx) => {
+                const isActive = idx === currentQuestionIndex;
+                const item = document.createElement('div');
+                item.className = `p-3 rounded-xl border text-xs font-semibold flex justify-between items-center cursor-pointer transition ${
+                    isActive 
+                    ? 'bg-amber-500/20 border-amber-500/50 text-amber-300' 
+                    : 'bg-slate-800/40 border-slate-700/60 text-slate-400 hover:bg-slate-800'
+                }`;
+                item.onclick = () => {
+                    currentQuestionIndex = idx;
+                    resetTurn();
+                    updateUI();
+                };
+
+                item.innerHTML = `
+                    <span class="flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full ${isActive ? 'bg-amber-500 text-slate-950' : 'bg-slate-700 text-slate-300'} flex items-center justify-center font-bold text-[10px]">
+                            ${idx + 1}
+                        </span>
+                        Pergunta ${idx + 1}
+                    </span>
+                    <i class="fa-solid ${isActive ? 'fa-play text-amber-400' : 'fa-chevron-right opacity-40'} text-[10px]"></i>
+                `;
+                listEl.appendChild(item);
+            });
+        }
+
+        function ringBell(teamNumber) {
+            if (activeBellTeam !== null) return; // Já acionado
+
+            activeBellTeam = teamNumber;
+            const teamName = teamNumber === 1 
+                ? document.getElementById('name-team1').innerText 
+                : document.getElementById('name-team2').innerText;
+
+            document.getElementById('bell-winner-name').innerText = teamName;
+            document.getElementById('mediator-eval-box').classList.remove('hidden');
+
+            // Desabilitar botões dos sinos
+            document.getElementById('btn-bell-team1').disabled = true;
+            document.getElementById('btn-bell-team2').disabled = true;
+
+            // Iniciar Temporizador de 10 segundos para responder
+            startTimer(10);
+        }
+
+        function startTimer(seconds) {
+            clearInterval(timerInterval);
+            timerSeconds = seconds;
+            document.getElementById('timer-seconds').innerText = timerSeconds;
+
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                document.getElementById('timer-seconds').innerText = timerSeconds;
+
+                if (timerSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    // Tempo esgotado! Equipa errou automaticamente
+                    evaluateAnswer(false);
+                }
+            }, 1000);
+        }
+
+        function resetTurn() {
+            clearInterval(timerInterval);
+            activeBellTeam = null;
+            document.getElementById('timer-seconds').innerText = "10";
+            document.getElementById('mediator-eval-box').classList.add('hidden');
+            document.getElementById('btn-bell-team1').disabled = false;
+            document.getElementById('btn-bell-team2').disabled = false;
+        }
+
+        function evaluateAnswer(isCorrect) {
+            clearInterval(timerInterval);
+            document.getElementById('mediator-eval-box').classList.add('hidden');
+
+            const respondingTeam = activeBellTeam;
+            const opponentTeam = respondingTeam === 1 ? 2 : 1;
+
+            const targetName = respondingTeam === 1 
+                ? document.getElementById('name-team2').innerText 
+                : document.getElementById('name-team1').innerText;
+
+            const responderName = respondingTeam === 1 
+                ? document.getElementById('name-team1').innerText 
+                : document.getElementById('name-team2').innerText;
+
+            if (isCorrect) {
+                // Pontua para quem respondeu
+                if (respondingTeam === 1) scores[currentStage].team1++;
+                else scores[currentStage].team2++;
+
+                showPieOverlay(targetName, `${responderName} respondeu CORRETAMENTE! ${targetName} leva a torta!`);
+            } else {
+                // Pontua para o adversário
+                if (opponentTeam === 1) scores[currentStage].team1++;
+                else scores[currentStage].team2++;
+
+                showPieOverlay(responderName, `${responderName} ERROU ou esgotou o tempo! Recebe a torta na cara!`);
+            }
+
+            checkStageWinner();
+            updateUI();
+        }
+
+        function showPieOverlay(targetTeamName, reason) {
+            document.getElementById('pie-target-text').innerText = `TORTA EM ${targetTeamName.toUpperCase()}!`;
+            document.getElementById('pie-reason-text').innerText = reason;
+            document.getElementById('pie-overlay').classList.remove('hidden');
+        }
+
+        function closePieOverlay() {
+            document.getElementById('pie-overlay').classList.add('hidden');
+            nextQuestion();
+        }
+
+        function toggleAnswer() {
+            const answerBox = document.getElementById('answer-box');
+            answerBox.classList.toggle('hidden');
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < 4) {
+                currentQuestionIndex++;
+                resetTurn();
+                updateUI();
+            } else {
+                alert(`Fim das 5 perguntas da etapa ${currentStage.toUpperCase()}! Verifique o vencedor no painel de torneio.`);
+            }
+        }
+
+        function checkStageWinner() {
+            const currentScore = scores[currentStage];
+            const t1Name = document.getElementById('name-team1').innerText;
+            const t2Name = document.getElementById('name-team2').innerText;
+
+            if (currentScore.team1 + currentScore.team2 === 5 || currentScore.team1 >= 3 || currentScore.team2 >= 3) {
+                if (currentScore.team1 > currentScore.team2) {
+                    winners[currentStage] = t1Name;
+                } else if (currentScore.team2 > currentScore.team1) {
+                    winners[currentStage] = t2Name;
+                }
+            }
+        }
+
+        function updateBracket() {
+            // SF1 Status
+            const sf1Score = scores.sf1;
+            document.getElementById('bracket-sf1-teams').innerText = `${teamNames.A} (${sf1Score.team1}) vs ${teamNames.B} (${sf1Score.team2})`;
+            if (winners.sf1) {
+                document.getElementById('bracket-sf1-status').innerText = `Vencedor: ${winners.sf1}`;
+                document.getElementById('bracket-sf1-status').className = "bg-emerald-500/20 text-emerald-400 px-2 py-1 rounded font-bold";
+            }
+
+            // SF2 Status
+            const sf2Score = scores.sf2;
+            document.getElementById('bracket-sf2-teams').innerText = `${teamNames.C} (${sf2Score.team1}) vs ${teamNames.D} (${sf2Score.team2})`;
+            if (winners.sf2) {
+                document.getElementById('bracket-sf2-status').innerText = `Vencedor: ${winners.sf2}`;
+                document.getElementById('bracket-sf2-status').className = "bg-emerald-500/20 text-emerald-400 px-2 py-1 rounded font-bold";
+            }
+
+            // Final Status
+            const finalScore = scores.final;
+            const f1Name = winners.sf1 ? winners.sf1 : "Vencedor SF1";
+            const f2Name = winners.sf2 ? winners.sf2 : "Vencedor SF2";
+            document.getElementById('bracket-final-teams').innerText = `${f1Name} (${finalScore.team1}) vs ${f2Name} (${finalScore.team2})`;
+            
+            if (winners.final) {
+                document.getElementById('bracket-final-status').innerText = `🏆 Campeão: ${winners.final}`;
+                document.getElementById('bracket-final-status').className = "bg-amber-500 text-slate-950 px-2 py-1 rounded font-black";
+            }
+        }
+
+        // Modais
+        function toggleRulesModal() {
+            document.getElementById('rules-modal').classList.toggle('hidden');
+        }
+
+        function toggleTeamNamesModal() {
+            document.getElementById('teams-modal').classList.toggle('hidden');
+        }
+
+        function saveTeamNames() {
+            teamNames.A = document.getElementById('input-team-a').value || "Equipa A";
+            teamNames.B = document.getElementById('input-team-b').value || "Equipa B";
+            teamNames.C = document.getElementById('input-team-c').value || "Equipa C";
+            teamNames.D = document.getElementById('input-team-d').value || "Equipa D";
+
+            toggleTeamNamesModal();
+            updateUI();
+        }
+    </script>
+</body>
+</html>
+
+```
